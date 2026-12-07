@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/runkids/skillshare/main/schemas/project-config.schema.json
+
+sources:
+  skills: skills
+
+targets:
+  - name: codex
+    skills:
+      path: .agents/skills
+      mode: copy
+
+extras:
+  - name: codex-agents
+    source: Agents
+    targets:
+      - path: .codex/agents
+        mode: merge
+        include:
+          - '*.toml'

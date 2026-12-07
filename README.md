@@ -4,6 +4,22 @@ Repositório da equipe para compartilhar agentes nativos do Codex em arquivos TO
 Cada agente descreve uma especialidade; o Git mantém seu histórico e a CLI ajuda a
 sincronizar, instalar e contribuir sem copiar arquivos manualmente.
 
+## Testar no Skillshare
+
+Na raiz do clone, execute `skillshare ui --project` para abrir o painel do
+projeto. A configuração está em [`.skillshare/config.yaml`](.skillshare/config.yaml).
+
+- **Skills** lista `validar-agentscloud`. Cada skill tem seu próprio arquivo
+  `skills/<nome>/SKILL.md`.
+- **Extras → Folders & files** lista `codex-agents`. Essa entrada distribui os
+  TOMLs de `Agents/` para `.codex/agents/` no clone. A aba **Agents** do
+  Skillshare é para agentes em Markdown.
+
+Na tela **Sync**, selecione **Skills** e **Extras**, confira a prévia e aplique a
+sincronização. Depois abra o clone como projeto no Codex. Em um terminal com o
+Skillshare no PATH, `skillshare sync --all --project` faz a mesma sincronização.
+Os destinos ficam dentro do clone.
+
 ## Arquitetura
 
 A base usa Python 3.11+, Git e uma CLI pequena. `argparse` cuida dos comandos,
@@ -15,6 +31,8 @@ Nome e descrição vêm do agente, e o índice do README é gerado desses dados.
 ```text
 AgentsCloud/
 ├── Agents/                   # Agentes distribuídos, um TOML por arquivo
+├── skills/                   # Skills distribuídas, um SKILL.md por pasta
+├── .skillshare/config.yaml     # Alvos de sincronização no projeto
 ├── catalog.toml              # Metadados: file, category, maintainer opcional
 ├── templates/agente.toml     # Ponto de partida para um novo agente
 ├── src/agentscloud/

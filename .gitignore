@@ -3,6 +3,10 @@
 # Checkouts de execução, se forem criados futuramente neste local.
 /.worktrees/
 
+# Destinos gerados pelo Skillshare no projeto.
+/.agents/skills/
+/.codex/agents/
+
 # Ambiente Python e artefatos locais.
 /.venv/
 __pycache__/

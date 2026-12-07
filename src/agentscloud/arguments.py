@@ -10,8 +10,8 @@ def build_parser(default_repo: Path | None = None) -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (("update", "Consulta o upstream, atualiza e oferece instalação."),
                             ("upload", "Seleciona um agente pessoal e publica uma contribuição."),
-                            ("validate", "Valida agentes, catálogo e índice sem acessar a rede."),
-                            ("index", "Gera o índice de agentes do README.")):
+                            ("validate", "Valida agentes, catálogo e índices sem acessar a rede."),
+                            ("index", "Gera o índice do README e o catálogo Markdown do Skillshare.")):
         sub = commands.add_parser(name, help=help_text)
         sub.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="Raiz do clone.")
         if name == "index":

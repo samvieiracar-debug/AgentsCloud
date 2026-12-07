@@ -469,6 +469,28 @@ class GitFlowTests(unittest.TestCase):
         self.assertEqual(main(["index", "--check", "--repo", str(self.clone)], ui=FakeUI()), 0)
         self.assert_clean()
 
+    def test_upload_commits_the_skillshare_markdown_with_the_native_agent(self):
+        from agentscloud.skillshare import update_catalog
+
+        (self.seed / ".skillshare").mkdir()
+        (self.seed / ".skillshare/config.yaml").touch()
+        update_catalog(self.seed, load_bundle(self.seed).agents)
+        self.git(self.seed, "add", ".skillshare")
+        self.git(self.seed, "commit", "-m", "Adiciona configuração do Skillshare")
+        self.git(self.seed, "push", "time", "HEAD")
+        self.git(self.clone, "pull", "--ff-only")
+
+        native = self.personal_agent()
+        self.command("upload", FakeUI([True, True], ["Qualidade", ""], selected="mine.toml"))
+
+        expected = {"Agents/mine.toml", ".skillshare/agents/mine.md", "catalog.toml", "README.md"}
+        changed = self.git(self.clone, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD")
+        self.assertEqual(set(changed.decode().splitlines()), expected)
+        self.assertEqual((self.clone / "Agents/mine.toml").read_bytes(), native.read_bytes())
+        self.assertIn('name: "mine"', (self.clone / ".skillshare/agents/mine.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.head(self.clone), self.head(self.bare))
+        self.assert_clean()
+
     def test_upload_manual_path_success(self):
         source = self.personal_agent("manual.toml", "manual")
         ui = FakeUI([False, True], [str(source), "Documentação", ""])

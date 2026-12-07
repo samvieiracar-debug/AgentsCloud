@@ -35,7 +35,8 @@ antes de continuar. O upstream identifica o remoto e a branch de destino.
    A confirmação final, com padrão **não**, autoriza cópia, commit e push.
    Ctrl+C cancela a interação.
 
-O upload cria um commit apenas com o novo agente, `catalog.toml` e `README.md`.
+O upload inclui no commit o novo agente TOML, `catalog.toml`, `README.md` e
+a ficha Markdown do Skillshare em `.skillshare/agents/`.
 Para criar uma contribuição nova, exige HEAD igual ao upstream consultado.
 Se houver commits locais adiantados, oferece revisar e publicar todo o conjunto
 com confirmação específica, encerrando essa rodada sem scan nem novo commit.
@@ -90,7 +91,7 @@ claro: o problema observado, o comportamento esperado e exemplos que permitam
 revisar o resultado. Antes de compartilhar, confira que o conteúdo não inclui
 credenciais ou dados restritos.
 
-Depois de editar:
+Depois de editar o TOML, regenere o índice e a ficha Markdown e valide:
 
 ```console
 uv run agentscloud index
@@ -103,7 +104,7 @@ Adicione ao índice somente os arquivos da contribuição, revise-os e faça com
 Este exemplo cobre uma alteração no agente documentador:
 
 ```console
-git add Agents/documentador.toml catalog.toml README.md
+git add Agents/documentador.toml .skillshare/agents/documentador.md catalog.toml README.md
 git diff --cached
 git commit -m "Melhora as instruções do documentador"
 git push -u origin HEAD

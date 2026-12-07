@@ -13,6 +13,7 @@ from .install import codex_home, install_agents, personal_folder, scan_personal,
 from .ui import TerminalUI
 from .recovery import handle_pending, publish_exact
 from .processes import sanitize
+from .skillshare import catalog_enabled, markdown_record, update_catalog
 
 
 def assert_index(root: Path, bundle: Bundle) -> None:
@@ -83,6 +84,7 @@ def upload(root: Path, ui: TerminalUI, prepared: PreparedCheckout | None = None)
     assert_index(root, local)
     if handle_pending(repo, ui, upstream, target, initial_head, target_tip):
         return
+    update_catalog(root, local.agents, check=True)
     if initial_head != upstream.commit:
         raise AgentsCloudError("O upstream difere do HEAD. Execute update ou reconcilie o histórico antes de uma nova contribuição.")
     source_root = codex_home()
@@ -116,11 +118,16 @@ def upload(root: Path, ui: TerminalUI, prepared: PreparedCheckout | None = None)
     new_catalog = serialize_catalog(categories, maintainers)
     new_readme = updated_readme(read_readme(root), contribution)
     destination = root / "Agents" / agent.file
+    skillshare_record = markdown_record(agent) if catalog_enabled(root) else None
+    if skillshare_record is not None and (root / skillshare_record[0]).exists():
+        raise AgentsCloudError(f"O arquivo de catálogo {skillshare_record[0]} já existe.")
     ui.emit(f"Origem: {source}\nDestino: {destination}\nNome: {agent.name}\nCategoria: {category}")
     ui.emit(f"Responsável: {maintainer or 'Não informado'}")
     ui.emit("Conteúdo a publicar:\n" + agent.content.decode("utf-8"))
-    ui.emit(f"Publicação: {target.display}. "
-            "O commit incluirá somente o agente, catalog.toml e o índice README.md.")
+    files = "o agente, catalog.toml e o índice README.md"
+    if skillshare_record is not None:
+        files += f" e o Markdown gerado {skillshare_record[0].as_posix()}"
+    ui.emit(f"Publicação: {target.display}. O commit incluirá {files}.")
     if not ui.confirm("Deseja copiar, criar o commit e executar git push desta contribuição?"):
         ui.emit("Upload recusado. Nenhum arquivo foi copiado ou publicado.")
         return
@@ -155,6 +162,12 @@ def upload(root: Path, ui: TerminalUI, prepared: PreparedCheckout | None = None)
         write_atomic(root / "catalog.toml", new_catalog)
         write_atomic(root / "README.md", new_readme)
         approved = {f"Agents/{agent.file}": agent.content, "catalog.toml": new_catalog, "README.md": new_readme}
+        if skillshare_record is not None:
+            path, content = skillshare_record
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            with (root / path).open("xb") as handle:
+                handle.write(content)
+            approved[path.as_posix()] = content
         commit = repo.commit_agent(list(approved), agent.name)
         repo.verify_contribution(commit, initial_head, approved)
     except (AgentsCloudError, OSError) as exc:
@@ -180,11 +193,15 @@ def main(argv: list[str] | None = None, *, default_repo: Path | None = None,
             bundle = load_bundle(root)
             if args.command == "validate" or args.check:
                 assert_index(root, bundle)
-                terminal.emit(f"Validação concluída: {len(bundle.agents)} agente(s), catálogo e índice consistentes.")
+                update_catalog(root, bundle.agents, check=True)
+                terminal.emit(f"Validação concluída: {len(bundle.agents)} agente(s), catálogo e índices consistentes.")
             else:
                 path = root / "README.md"
+                update_catalog(root, bundle.agents)
                 write_atomic(path, updated_readme(read_readme(root), bundle))
                 terminal.emit("Índice de agentes atualizado no README.md.")
+                if catalog_enabled(root):
+                    terminal.emit("Catálogo Markdown do Skillshare atualizado.")
         return 0
     except (KeyboardInterrupt, EOFError, Cancelled):
         terminal.emit("Operação cancelada. Etapas já concluídas, se houver, foram preservadas.")

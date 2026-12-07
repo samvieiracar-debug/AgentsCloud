@@ -2,12 +2,17 @@
 
 sources:
   skills: skills
+  agents: .skillshare/agents
 
 targets:
   - name: codex
     skills:
       path: .agents/skills
       mode: copy
+
+mcp:
+  targets: [codex]
+  servers: {}
 
 extras:
   - name: codex-agents

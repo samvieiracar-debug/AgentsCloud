@@ -13,7 +13,7 @@ from .install import codex_home, install_agents, personal_folder, scan_personal,
 from .ui import TerminalUI
 from .recovery import handle_pending, publish_exact
 from .processes import sanitize
-from .skillshare import catalog_enabled, markdown_record, update_catalog
+from .skillshare import catalog_enabled, markdown_record, pending_extras_config, update_catalog
 
 
 def assert_index(root: Path, bundle: Bundle) -> None:
@@ -119,6 +119,7 @@ def upload(root: Path, ui: TerminalUI, prepared: PreparedCheckout | None = None)
     new_readme = updated_readme(read_readme(root), contribution)
     destination = root / "Agents" / agent.file
     skillshare_record = markdown_record(agent) if catalog_enabled(root) else None
+    extras_config = pending_extras_config(root, contribution.agents) if skillshare_record is not None else None
     if skillshare_record is not None and (root / skillshare_record[0]).exists():
         raise AgentsCloudError(f"O arquivo de catálogo {skillshare_record[0]} já existe.")
     ui.emit(f"Origem: {source}\nDestino: {destination}\nNome: {agent.name}\nCategoria: {category}")
@@ -127,6 +128,8 @@ def upload(root: Path, ui: TerminalUI, prepared: PreparedCheckout | None = None)
     files = "o agente, catalog.toml e o índice README.md"
     if skillshare_record is not None:
         files += f" e o Markdown gerado {skillshare_record[0].as_posix()}"
+    if extras_config is not None:
+        files += f" e o Extra individual em {extras_config[0].as_posix()}"
     ui.emit(f"Publicação: {target.display}. O commit incluirá {files}.")
     if not ui.confirm("Deseja copiar, criar o commit e executar git push desta contribuição?"):
         ui.emit("Upload recusado. Nenhum arquivo foi copiado ou publicado.")
@@ -167,6 +170,10 @@ def upload(root: Path, ui: TerminalUI, prepared: PreparedCheckout | None = None)
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             with (root / path).open("xb") as handle:
                 handle.write(content)
+            approved[path.as_posix()] = content
+        if extras_config is not None:
+            path, content = extras_config
+            write_atomic(root / path, content)
             approved[path.as_posix()] = content
         commit = repo.commit_agent(list(approved), agent.name)
         repo.verify_contribution(commit, initial_head, approved)

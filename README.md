@@ -13,8 +13,8 @@ projeto. A configuração está em [`.skillshare/config.yaml`](.skillshare/confi
   `skills/<nome>/SKILL.md`.
 - **Agentes** lista um arquivo Markdown por agente. O AgentsCloud gera esses
   arquivos em `.skillshare/agents/` a partir dos TOMLs de `Agents/`.
-- **Extras → Pastas e arquivos** lista `codex-agents`. Essa entrada distribui os
-  arquivos TOML originais para `.codex/agents/` no clone.
+- **Extras → Pastas e arquivos** lista um cartão `codex-<arquivo>` por agente.
+  Cada cartão distribui seu TOML original para `.codex/agents/` no clone.
 - **MCP** lê a seção `mcp` da configuração. A lista começa vazia. Só adicione
   servidores escolhidos pela equipe e use referências a variáveis de ambiente
   para credenciais.
@@ -31,15 +31,16 @@ mudanças do repositório, atualize a branch com Git e rode a sincronização.
   **Sincronizar**, mantenha **Skills** marcado e confira a prévia. O filtro
   define todas as skills gerenciadas que devem ficar no destino. Mantenha no
   filtro os nomes das outras skills que deseja conservar.
-- **Um subagente do Codex.** Em **Extras → codex-agents → Editar destino**,
-  troque a inclusão `*.toml` pelo arquivo desejado, por exemplo
-  `documentador.toml`. Confira a prévia com **Extras** marcado. Mantenha no
-  filtro os nomes dos outros agentes gerenciados que deseja conservar. A aba
-  **Agentes** mostra as fichas em Markdown para consulta.
+- **Um subagente do Codex.** Em **Extras → Pastas e arquivos**, abra **⋯ →
+  Sincronizar** no cartão desejado, por exemplo `codex-documentador`. Isso
+  aplica só `documentador.toml`. A aba **Agentes** mostra as fichas em Markdown
+  para consulta.
 
 Em um terminal com o Skillshare no PATH, `skillshare sync --project` aplica
-as skills do filtro, e `skillshare sync extras --project` aplica os agentes
-TOML incluídos. Para verificar MCP sem escrever, use
+as skills do filtro. `skillshare extras list --project` abre o seletor no
+terminal interativo. Selecione um cartão e pressione **S**. O comando
+`skillshare sync extras --project` aplica todos os TOMLs cadastrados no projeto.
+Para verificar MCP sem escrever, use
 `skillshare sync mcp --project --dry-run`.
 
 ## Arquitetura
@@ -193,8 +194,8 @@ para opções aceitas na versão usada pela equipe.
    Se recusar o scan de uma contribuição nova, informe um caminho manual.
    A seleção usa o componente [select do Questionary](https://questionary.readthedocs.io/en/stable/pages/types.html#select).
 5. O upload copia os bytes originais do TOML, atualiza catálogo e índice,
-   gera a ficha Markdown do Skillshare e registra esses arquivos no commit
-   antes do push para o upstream da branch atual.
+   gera a ficha Markdown e o Extra individual do Skillshare e registra as
+   mudanças no commit antes do push para o upstream da branch atual.
    Nome (`name`) ou arquivo já usado, inclusive com outra caixa, cancela com
    **“Esse nome está indisponível”**.
 
@@ -218,9 +219,10 @@ uv run agentscloud index
 uv run agentscloud validate
 ```
 
-O comando `agentscloud index` regenera o índice do README e as fichas do
-Skillshare. Edite o TOML em `Agents/` e rode esse comando para atualizar a
-ficha correspondente.
+O comando `agentscloud index` regenera o índice do README, as fichas Markdown
+e o bloco de Extras do Skillshare. Edite o TOML em `Agents/` e rode esse comando
+para atualizar o catálogo. Configurações personalizadas podem ficar fora do
+bloco marcado `AGENTSCLOUD CODEX EXTRAS`.
 
 O catálogo é um arquivo gerenciado: a CLI o reescreve em ordem determinística,
 preservando `file`, `category` e `maintainer` quando informado. Comentários e estilos de formatação

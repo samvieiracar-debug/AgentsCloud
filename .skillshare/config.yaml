@@ -15,10 +15,47 @@ mcp:
   servers: {}
 
 extras:
-  - name: codex-agents
+  # BEGIN AGENTSCLOUD CODEX EXTRAS
+  - name: "codex-controle-volume"
     source: Agents
+    file: "controle-volume.toml"
     targets:
       - path: .codex/agents
         mode: merge
-        include:
-          - '*.toml'
+  - name: "codex-designer-cli"
+    source: Agents
+    file: "designer-cli.toml"
+    targets:
+      - path: .codex/agents
+        mode: merge
+  - name: "codex-diagnosta-agentscloud"
+    source: Agents
+    file: "diagnosta-agentscloud.toml"
+    targets:
+      - path: .codex/agents
+        mode: merge
+  - name: "codex-documentador"
+    source: Agents
+    file: "documentador.toml"
+    targets:
+      - path: .codex/agents
+        mode: merge
+  - name: "codex-piadista-ia"
+    source: Agents
+    file: "piadista-ia.toml"
+    targets:
+      - path: .codex/agents
+        mode: merge
+  - name: "codex-revisor-codigo"
+    source: Agents
+    file: "revisor-codigo.toml"
+    targets:
+      - path: .codex/agents
+        mode: merge
+  - name: "codex-teste-local"
+    source: Agents
+    file: "teste-local.toml"
+    targets:
+      - path: .codex/agents
+        mode: merge
+  # END AGENTSCLOUD CODEX EXTRAS

@@ -35,8 +35,8 @@ antes de continuar. O upstream identifica o remoto e a branch de destino.
    A confirmação final, com padrão **não**, autoriza cópia, commit e push.
    Ctrl+C cancela a interação.
 
-O upload inclui no commit o novo agente TOML, `catalog.toml`, `README.md` e
-a ficha Markdown do Skillshare em `.skillshare/agents/`.
+O upload inclui no commit o novo agente TOML, `catalog.toml`, `README.md`, a
+ficha Markdown em `.skillshare/agents/` e seu Extra em `.skillshare/config.yaml`.
 Para criar uma contribuição nova, exige HEAD igual ao upstream consultado.
 Se houver commits locais adiantados, oferece revisar e publicar todo o conjunto
 com confirmação específica, encerrando essa rodada sem scan nem novo commit.
@@ -91,7 +91,7 @@ claro: o problema observado, o comportamento esperado e exemplos que permitam
 revisar o resultado. Antes de compartilhar, confira que o conteúdo não inclui
 credenciais ou dados restritos.
 
-Depois de editar o TOML, regenere o índice e a ficha Markdown e valide:
+Depois de editar o TOML, regenere o índice e o catálogo do Skillshare e valide:
 
 ```console
 uv run agentscloud index
